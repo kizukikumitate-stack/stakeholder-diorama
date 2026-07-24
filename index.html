@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ステークホルダー・ジオラマ｜みんなの視点でテーマを眺める対話ツール</title>
+<meta name="description" content="ひとつのテーマを、関係者みんなの視点から眺める対話ツール。経済・環境・社会 × 短期・中期・長期のレンズで、誰が得して誰が損するかを見える化します。">
+<link rel="canonical" href="https://kizukikumitate-stack.github.io/stakeholder-diorama/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:title" content="ステークホルダー・ジオラマ｜みんなの視点でテーマを眺める対話ツール">
+<meta property="og:description" content="ひとつのテーマを、関係者みんなの視点から眺める対話ツール。誰が得して、誰が損するかを見える化します。">
+<meta property="og:url" content="https://kizukikumitate-stack.github.io/stakeholder-diorama/">
+<meta name="twitter:card" content="summary">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #2A3439;
+    --sub: #5E6E6A;
+    --bg: #F3F7F4;
+    --panel: #FFFFFF;
+    --border: #D8E2DD;
+    --indigo: #34618E;
+    --indigo-dark: #274A6E;
+    --yamabuki: #F2B33D;
+    --gain: #3E9B6E;
+    --loss: #D4635B;
+    --mixed: #E09C3A;
+    --neutral: #93A29C;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Zen Maru Gothic', 'Hiragino Maru Gothic ProN', sans-serif;
+    padding: 18px 14px 60px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 24px; font-weight: 900; display: inline; }
+  header .tag { font-size: 12.5px; color: var(--sub); margin-left: 10px; }
+  input, textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 10px;
+    font-size: 13.5px;
+    font-family: inherit;
+    color: var(--ink);
+    background: #FFF;
+  }
+  input:focus, textarea:focus { outline: 2px solid var(--indigo); outline-offset: 1px; }
+  button:focus-visible { outline: 2px solid var(--indigo); outline-offset: 2px; }
+  #theme-input { margin-top: 10px; font-size: 15px; font-weight: 700; padding: 10px 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; margin: 14px 0 12px; }
+  .ctrl-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+  .ctrl-label { font-size: 12px; font-weight: 800; color: var(--sub); }
+  .pill {
+    border: 1.5px solid var(--border); background: #FFF; color: var(--ink);
+    border-radius: 99px; padding: 6px 14px; font-size: 13px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .pill.active { border-color: var(--indigo); background: var(--indigo); color: #FFF; }
+  .pill.small { padding: 5px 11px; font-size: 12.5px; }
+  .view-toggle { margin-left: auto; display: flex; gap: 6px; }
+  .legend { display: flex; gap: 12px; align-items: center; margin-bottom: 10px; flex-wrap: wrap; font-size: 12px; font-weight: 700; }
+  .legend .dot { width: 12px; height: 12px; border-radius: 99px; display: inline-block; vertical-align: -2px; margin-right: 5px; }
+  .main { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+  .left { flex: 1 1 520px; min-width: min(320px, 100%); }
+  .right { flex: 1 1 330px; min-width: min(300px, 100%); }
+  .field-card { border-radius: 18px; overflow: hidden; box-shadow: 0 6px 24px rgba(42,52,57,0.12); }
+  .field-card svg { width: 100%; height: auto; display: block; }
+  .token { cursor: pointer; }
+  .actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+  .btn {
+    border: 1.5px solid var(--border); background: #FFF; color: var(--ink);
+    border-radius: 10px; padding: 6px 12px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .btn.primary { background: var(--indigo); border-color: var(--indigo); color: #FFF; }
+  .btn.danger { color: var(--loss); }
+  .btn.danger.armed { background: var(--loss); border-color: var(--loss); color: #FFF; }
+  .card { background: #FFF; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; }
+  .card.dashed { border-style: dashed; color: var(--sub); font-size: 13.5px; line-height: 1.9; padding: 24px; }
+  .empty-table { padding: 40px; text-align: center; color: var(--sub); background: #FFF; border-radius: 14px; border: 1.5px dashed var(--border); }
+  .panel-head { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+  .panel-head .face { font-size: 26px; }
+  .emoji-row { display: flex; gap: 4px; flex-wrap: wrap; margin-bottom: 10px; }
+  .emoji-row button { font-size: 17px; padding: 2px 4px; border-radius: 8px; cursor: pointer; border: 2px solid transparent; background: transparent; }
+  .emoji-row button.active { border-color: var(--indigo); }
+  .flabel { font-size: 12px; font-weight: 800; color: var(--sub); display: block; }
+  .flabel.gain { color: var(--gain); }
+  .flabel.loss { color: var(--loss); }
+  .panel textarea { resize: vertical; margin-top: 4px; margin-bottom: 10px; }
+  .grid-section { border-top: 1.5px dashed var(--border); padding-top: 12px; margin-top: 4px; }
+  .grid-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .grid-head .title { font-size: 13px; font-weight: 900; }
+  .grid-head .count { font-size: 11.5px; color: var(--sub); }
+  .tab-row { display: flex; gap: 5px; margin-bottom: 6px; flex-wrap: wrap; }
+  .verdict-row { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+  .verdict-btn {
+    border: 2px solid; background: #FFF; border-radius: 99px; padding: 5px 13px;
+    font-size: 12.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .verdict-btn.active { color: #FFF !important; }
+  .table-block { background: #FFF; border: 1.5px solid var(--border); border-radius: 14px; overflow: hidden; margin-bottom: 20px; }
+  .table-block .block-title { padding: 10px 16px; font-weight: 900; font-size: 15px; background: #F2F7F4; border-bottom: 1.5px solid var(--border); }
+  .table-scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; min-width: 560px; }
+  th { text-align: left; font-size: 12.5px; color: var(--sub); padding: 8px 12px; border-bottom: 1.5px solid var(--border); background: #FAFCFB; }
+  td { vertical-align: top; padding: 10px 12px; border-bottom: 1px solid #EDF2EF; font-size: 13px; }
+  td.name { font-weight: 800; white-space: nowrap; }
+  .vbadge { display: inline-block; font-size: 11px; font-weight: 800; color: #FFF; border-radius: 99px; padding: 2px 8px; margin-bottom: 4px; }
+  .cell-line { font-size: 12.5px; }
+  .cell-line b.p { color: var(--gain); }
+  .cell-line b.m { color: var(--loss); }
+  .cell-empty { color: #B7C2BD; font-size: 12px; }
+
+  /* ===== 右下の更新履歴（バージョンログ） ===== */
+  .ver-fab {
+    position: fixed; right: 12px; bottom: 12px; z-index: 90;
+    border: 1.5px solid var(--border); background: #FFF; color: var(--sub);
+    border-radius: 99px; padding: 5px 12px; font-size: 11.5px; font-weight: 700;
+    font-family: inherit; cursor: pointer; box-shadow: 0 2px 10px rgba(42,52,57,0.10);
+  }
+  .ver-fab:hover { color: var(--indigo); border-color: var(--indigo); }
+  .ver-log {
+    display: none; position: fixed; right: 12px; bottom: 48px; z-index: 90;
+    width: min(340px, calc(100vw - 24px)); max-height: 55vh; overflow-y: auto;
+    background: #FFF; border: 1.5px solid var(--border); border-radius: 14px;
+    padding: 14px 16px; box-shadow: 0 12px 32px rgba(42,52,57,0.16); font-size: 12.5px;
+  }
+  .ver-log.open { display: block; }
+  .ver-log h2 { margin: 0 0 8px; font-size: 13px; }
+  .ver-log ul { margin: 0; padding-left: 1.1em; }
+  .ver-log li { margin-bottom: 7px; line-height: 1.7; }
+  .ver-log .v { color: var(--indigo); font-weight: 800; }
+  .ver-log .d { color: var(--sub); font-size: 11px; margin-left: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>ステークホルダー・ジオラマ</h1>
+    <span class="tag">ひとつのテーマを、みんなの視点から眺める道具</span>
+    <input id="theme-input" placeholder="話し合うテーマを入力(例:社員食堂を廃止するべきか)">
+  </header>
+
+  <div class="controls">
+    <div class="ctrl-group"><span class="ctrl-label">スケール</span><span id="scale-btns"></span></div>
+    <div class="ctrl-group"><span class="ctrl-label">観点</span><span id="axis-btns"></span></div>
+    <div class="ctrl-group"><span class="ctrl-label">時間軸</span><span id="horizon-btns"></span></div>
+    <div class="view-toggle" id="view-btns"></div>
+  </div>
+
+  <div class="legend" id="legend"></div>
+
+  <div class="main">
+    <div class="left">
+      <div id="field-area"></div>
+      <div class="actions">
+        <button class="btn primary" id="add-btn">＋ 関係者を追加</button>
+        <button class="btn" id="copy-btn">📋 Markdownをコピー</button>
+        <button class="btn" id="sample-btn">サンプルを読み込む(プール問題)</button>
+        <button class="btn danger" id="reset-btn">すべて消去</button>
+      </div>
+    </div>
+    <div class="right"><div id="panel"></div></div>
+  </div>
+</div>
+
+<script>
+/* ================= 定数 ================= */
+const AXES = [
+  { id: "keizai", label: "経済", icon: "💰" },
+  { id: "kankyo", label: "環境", icon: "🌿" },
+  { id: "shakai", label: "社会", icon: "🤝" },
+];
+const HORIZONS = [
+  { id: "tanki", label: "短期" },
+  { id: "chuki", label: "中期" },
+  { id: "choki", label: "長期" },
+];
+const VERDICTS = [
+  { id: "gain", label: "得する", color: "#3E9B6E", mark: "＋" },
+  { id: "loss", label: "損する", color: "#D4635B", mark: "−" },
+  { id: "mixed", label: "両方", color: "#E09C3A", mark: "±" },
+  { id: "neutral", label: "中立", color: "#93A29C", mark: "・" },
+];
+const SCALES = [
+  { id: "room", label: "会議室" },
+  { id: "town", label: "街" },
+  { id: "earth", label: "地球" },
+];
+const EMOJIS = ["🧑","👩‍💼","👨‍🌾","🧑‍🏫","🧒","👵","🏢","🏛️","🏫","🏭","🌊","🐦","🌳","🚌","💼","🌏"];
+const STORAGE_KEY = "stakeholder-diorama:v1";
+
+const SAMPLE = {
+  theme: "学校のプールを廃止して、市民プールに集約するべきか",
+  scale: "town",
+  stakeholders: [
+    { id: "s1", name: "児童・生徒", emoji: "🧒", situation: "夏の水泳授業が楽しみな子もいれば、苦手な子もいる。移動時間が増えると休み時間が減る。" },
+    { id: "s2", name: "保護者", emoji: "👩‍💼", situation: "水泳スキルは身につけてほしいが、送迎や費用の負担が気になる。" },
+    { id: "s3", name: "学校・教員", emoji: "🧑‍🏫", situation: "プール管理(水質・安全)の負担が大きい。専門指導員に任せられるなら助かる。" },
+    { id: "s4", name: "自治体", emoji: "🏛️", situation: "老朽化したプールの改修費が課題。集約すれば維持費を削減できる。" },
+    { id: "s5", name: "地域住民", emoji: "👵", situation: "市民プールが混雑するかもしれない。一方で施設が充実するなら歓迎。" },
+  ],
+  data: {
+    s4: { keizai: {
+      tanki: { merit: "改修費(数億円規模)を回避できる", demerit: "バス送迎費など新たな運営費が発生", verdict: "gain" },
+      choki: { merit: "維持管理費を長期的に大幅削減", demerit: "", verdict: "gain" },
+    } },
+    s1: { shakai: {
+      tanki: { merit: "専門指導で泳ぎが上達しやすい", demerit: "移動で授業時間が削られる", verdict: "mixed" },
+    } },
+  },
+};
+
+/* ================= 状態 ================= */
+const state = {
+  theme: "", scale: "room", stakeholders: [], data: {},
+  view: "field", lensAxis: "all", lensHorizon: "all",
+  selectedId: null, hoverId: null, editAxis: "keizai", editHorizon: "tanki",
+};
+let saveTimer = null, confirmReset = false, confirmTimer = null;
+
+/* ================= ユーティリティ ================= */
+const uid = () => "s" + Math.random().toString(36).slice(2, 9);
+const esc = (s) => String(s || "").replace(/[&<>"']/g, (c) => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const $ = (sel) => document.querySelector(sel);
+
+function getCell(sid, axis, horizon) {
+  return (state.data[sid] && state.data[sid][axis] && state.data[sid][axis][horizon]) || { merit: "", demerit: "", verdict: "" };
+}
+function setCell(sid, axis, horizon, patch) {
+  if (!state.data[sid]) state.data[sid] = {};
+  if (!state.data[sid][axis]) state.data[sid][axis] = {};
+  state.data[sid][axis][horizon] = Object.assign({ merit: "", demerit: "", verdict: "" }, state.data[sid][axis][horizon], patch);
+}
+function lensAxes() { return state.lensAxis === "all" ? AXES.map(a => a.id) : [state.lensAxis]; }
+function lensHorizons() { return state.lensHorizon === "all" ? HORIZONS.map(h => h.id) : [state.lensHorizon]; }
+function verdictInfo(v) { return VERDICTS.find(x => x.id === v); }
+
+function aggregateVerdict(sid) {
+  let hasGain = false, hasLoss = false, hasAny = false;
+  for (const a of lensAxes()) for (const h of lensHorizons()) {
+    const v = getCell(sid, a, h).verdict;
+    if (!v) continue;
+    hasAny = true;
+    if (v === "gain") hasGain = true;
+    else if (v === "loss") hasLoss = true;
+    else if (v === "mixed") { hasGain = true; hasLoss = true; }
+  }
+  if (hasGain && hasLoss) return "mixed";
+  if (hasGain) return "gain";
+  if (hasLoss) return "loss";
+  return hasAny ? "neutral" : "";
+}
+function filledCount(sid) {
+  let n = 0;
+  for (const a of AXES) for (const h of HORIZONS) {
+    const c = getCell(sid, a.id, h.id);
+    if (c.merit || c.demerit || c.verdict) n++;
+  }
+  return n;
+}
+
+/* ================= 保存 ================= */
+function save() {
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        theme: state.theme, scale: state.scale, stakeholders: state.stakeholders, data: state.data,
+      }));
+    } catch (e) { console.error("保存に失敗しました", e); }
+  }, 500);
+}
+function load() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    const st = JSON.parse(raw);
+    state.theme = st.theme || "";
+    state.scale = st.scale || "room";
+    state.stakeholders = st.stakeholders || [];
+    state.data = st.data || {};
+  } catch (e) { console.error(e); }
+}
+</script>
+<script>
+/* ================= フィールド描画 ================= */
+function tokenPositions(n) {
+  const cx = 400, cy = 350, rx = 265, ry = 128, pts = [];
+  for (let i = 0; i < n; i++) {
+    const ang = -Math.PI / 2 + (i * 2 * Math.PI) / Math.max(n, 1);
+    pts.push({ x: cx + rx * Math.cos(ang), y: cy + ry * Math.sin(ang) });
+  }
+  return pts;
+}
+
+function isoCube(x, y, w, h, top, left, right) {
+  const d = w * 0.5;
+  return `<polygon points="${x-w},${y-h} ${x},${y-h-d} ${x+w},${y-h} ${x},${y-h+d}" fill="${top}"/>`
+       + `<polygon points="${x-w},${y-h} ${x},${y-h+d} ${x},${y+d} ${x-w},${y}" fill="${left}"/>`
+       + `<polygon points="${x+w},${y-h} ${x},${y-h+d} ${x},${y+d} ${x+w},${y}" fill="${right}"/>`;
+}
+
+function groundSvg() {
+  if (state.scale === "room") return `
+    <polygon points="400,175 730,345 400,515 70,345" fill="#D9B98C"/>
+    <polygon points="400,190 700,345 400,500 100,345" fill="#E8CFA6"/>
+    <ellipse cx="400" cy="345" rx="170" ry="82" fill="#BFD8CE"/>
+    <ellipse cx="400" cy="338" rx="135" ry="62" fill="#F7F3E8" stroke="#C9BFA8" stroke-width="3"/>
+    <ellipse cx="400" cy="334" rx="118" ry="52" fill="#FDFBF4"/>
+    <text x="400" y="344" text-anchor="middle" font-size="20" opacity="0.55">📋</text>
+    ${isoCube(185, 248, 26, 34, "#EDEDED", "#CFCFCF", "#BDBDBD")}
+    <text x="172" y="238" font-size="15">🖊️</text>`;
+  if (state.scale === "town") return `
+    <polygon points="400,175 730,345 400,515 70,345" fill="#7FA96F"/>
+    <polygon points="400,190 700,345 400,500 100,345" fill="#9AC287"/>
+    <polygon points="240,265 560,430 600,410 280,245" fill="#D8D2C0" opacity="0.9"/>
+    <polygon points="560,265 240,430 200,410 520,245" fill="#D8D2C0" opacity="0.9"/>
+    ${isoCube(300, 270, 30, 46, "#E7A96B", "#C9884E", "#B57840")}
+    ${isoCube(510, 270, 34, 60, "#9FB6CC", "#7E97AF", "#6D869E")}
+    ${isoCube(400, 440, 30, 40, "#D98A8A", "#B96E6E", "#A66161")}
+    <ellipse cx="205" cy="410" rx="26" ry="13" fill="#5E8F52"/>
+    <ellipse cx="205" cy="398" rx="18" ry="12" fill="#6FA35F"/>
+    <ellipse cx="595" cy="415" rx="26" ry="13" fill="#5E8F52"/>`;
+  return `
+    <g fill="#FFFFFF">
+      <circle cx="120" cy="80" r="2" opacity="0.8"/><circle cx="230" cy="45" r="1.5" opacity="0.6"/>
+      <circle cx="640" cy="70" r="2" opacity="0.8"/><circle cx="710" cy="130" r="1.5" opacity="0.6"/>
+      <circle cx="90" cy="180" r="1.5" opacity="0.5"/><circle cx="540" cy="35" r="1.5" opacity="0.7"/>
+    </g>
+    <circle cx="400" cy="345" r="185" fill="#4A7FB5"/>
+    <circle cx="400" cy="345" r="185" fill="url(#earthShade)"/>
+    <path d="M310,250 q40,-25 80,-8 q30,12 18,42 q-12,28 -50,24 q-45,-5 -55,-30 q-6,-18 7,-28z" fill="#79B06A"/>
+    <path d="M470,340 q45,-10 62,20 q12,24 -12,44 q-28,22 -58,6 q-24,-14 -14,-42 q7,-20 22,-28z" fill="#79B06A"/>
+    <path d="M330,400 q28,-8 40,10 q10,16 -6,30 q-20,16 -40,4 q-16,-11 -8,-28 q5,-11 14,-16z" fill="#8CBF7B"/>
+    <ellipse cx="345" cy="285" rx="55" ry="16" fill="#FFFFFF" opacity="0.55"/>
+    <ellipse cx="465" cy="420" rx="48" ry="13" fill="#FFFFFF" opacity="0.5"/>`;
+}
+
+function renderField() {
+  const area = $("#field-area");
+  if (state.view !== "field") { renderTable(); return; }
+  const earth = state.scale === "earth";
+  const positions = tokenPositions(state.stakeholders.length);
+  let tokens = "";
+  state.stakeholders.forEach((s, i) => {
+    const p = positions[i];
+    const v = aggregateVerdict(s.id);
+    const vi = v ? verdictInfo(v) : null;
+    const ringColor = vi ? vi.color : "#C4D1CB";
+    const sel = s.id === state.selectedId;
+    const labelFill = earth ? "#FFFFFF" : "#2A3439";
+    const labelStroke = earth ? "#1E2A45" : "#FFFFFF";
+    tokens += `
+    <g class="token" data-id="${s.id}" transform="translate(${p.x},${p.y})">
+      <ellipse cx="0" cy="8" rx="20" ry="7" fill="#000" opacity="0.18"/>
+      <path d="M0,6 L-7,-8 L7,-8 Z" fill="${sel ? "#F2B33D" : (vi ? vi.color : "#DDE6E1")}"/>
+      <circle cx="0" cy="-26" r="21" fill="#FFFFFF" stroke="${sel ? "#F2B33D" : ringColor}" stroke-width="${sel ? 5 : 4}"/>
+      <text x="0" y="-19" text-anchor="middle" font-size="20">${s.emoji}</text>
+      ${vi ? `<g transform="translate(14,-42)"><circle r="8" fill="${vi.color}" stroke="#FFF" stroke-width="2"/><text y="3.5" text-anchor="middle" font-size="9" fill="#FFF" font-weight="700">${vi.mark}</text></g>` : ""}
+      <text x="0" y="28" text-anchor="middle" font-size="14" font-weight="700" fill="${labelFill}" style="paint-order:stroke;stroke:${labelStroke};stroke-width:3">${esc(s.name)}</text>
+    </g>`;
+  });
+
+  let tooltip = "";
+  const hover = state.stakeholders.find(s => s.id === state.hoverId);
+  if (hover) {
+    const idx = state.stakeholders.findIndex(s => s.id === state.hoverId);
+    const p = positions[idx];
+    const tx = Math.min(Math.max(p.x, 150), 650);
+    const ty = p.y < 300 ? p.y + 55 : p.y - 130;
+    const sit = hover.situation || "まだ状況が入力されていません";
+    const snippet = sit.length > 22 ? sit.slice(0, 22) + "…" : sit;
+    tooltip = `
+    <g transform="translate(${tx},${ty})" pointer-events="none">
+      <rect x="-145" y="0" width="290" height="76" rx="12" fill="#FFFFFF" stroke="#D8E2DD" stroke-width="1.5"/>
+      <text x="-132" y="24" font-size="14" font-weight="800" fill="#2A3439">${hover.emoji} ${esc(hover.name)}</text>
+      <text x="-132" y="44" font-size="11.5" fill="#5E6E6A">${esc(snippet)}</text>
+      <text x="-132" y="63" font-size="11" fill="#34618E" font-weight="700">クリックして詳しく入力 →</text>
+    </g>`;
+  }
+
+  const emptyMsg = state.stakeholders.length === 0
+    ? `<text x="400" y="345" text-anchor="middle" font-size="17" fill="${earth ? "#DCE6F5" : "#5E6E6A"}" font-weight="700">「＋ 関係者を追加」から、この場に人を招きましょう</text>`
+    : "";
+
+  area.innerHTML = `
+  <div class="field-card">
+  <svg viewBox="0 0 800 620" role="img" aria-label="ステークホルダーの配置図">
+    <defs>
+      <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="${earth ? "#1E2A45" : "#CFE6EE"}"/>
+        <stop offset="100%" stop-color="${earth ? "#3A4A6B" : "#EAF4EE"}"/>
+      </linearGradient>
+      <radialGradient id="earthShade" cx="0.35" cy="0.3" r="1">
+        <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.25"/>
+        <stop offset="70%" stop-color="#000000" stop-opacity="0"/>
+        <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+      </radialGradient>
+    </defs>
+    <rect x="0" y="0" width="800" height="620" fill="url(#skyGrad)"/>
+    ${groundSvg()}
+    ${tokens}
+    ${tooltip}
+    ${emptyMsg}
+  </svg>
+  </div>`;
+
+  /* クリック/ホバーは #field-area への委譲で処理（hover再描画で要素が差し替わってもクリックを取りこぼさない） */
+}
+
+/* ================= 一覧表 ================= */
+function cellHtml(c) {
+  if (!c.merit && !c.demerit && !c.verdict) return `<div class="cell-empty">—</div>`;
+  const vi = c.verdict ? verdictInfo(c.verdict) : null;
+  let h = "";
+  if (vi) h += `<span class="vbadge" style="background:${vi.color}">${vi.label}</span><br>`;
+  if (c.merit) h += `<div class="cell-line"><b class="p">＋</b> ${esc(c.merit)}</div>`;
+  if (c.demerit) h += `<div class="cell-line"><b class="m">−</b> ${esc(c.demerit)}</div>`;
+  return h;
+}
+
+function renderTable() {
+  const area = $("#field-area");
+  if (state.view !== "table") { renderField(); return; }
+  if (!state.stakeholders.length) {
+    area.innerHTML = `<div class="empty-table">関係者を追加すると、ここに一覧表が育っていきます</div>`;
+    return;
+  }
+  const axes = AXES.filter(a => lensAxes().includes(a.id));
+  const horizons = HORIZONS.filter(h => lensHorizons().includes(h.id));
+  let html = "";
+  for (const axis of axes) {
+    let rows = "";
+    for (const s of state.stakeholders) {
+      let tds = "";
+      for (const h of horizons) tds += `<td>${cellHtml(getCell(s.id, axis.id, h.id))}</td>`;
+      rows += `<tr><td class="name">${s.emoji} ${esc(s.name)}</td>${tds}</tr>`;
+    }
+    html += `
+    <div class="table-block">
+      <div class="block-title">${axis.icon} ${axis.label}の観点</div>
+      <div class="table-scroll"><table>
+        <thead><tr><th>関係者</th>${horizons.map(h => `<th>${h.label}</th>`).join("")}</tr></thead>
+        <tbody>${rows}</tbody>
+      </table></div>
+    </div>`;
+  }
+  area.innerHTML = html;
+}
+</script>
+<script>
+/* ================= 編集パネル ================= */
+function renderPanel() {
+  const panel = $("#panel");
+  const s = state.stakeholders.find(x => x.id === state.selectedId);
+  if (!s) {
+    panel.innerHTML = `
+    <div class="card dashed">
+      <b style="color:var(--ink)">使い方</b><br>
+      ① テーマを決める<br>
+      ② 「＋ 関係者を追加」で登場人物を招く<br>
+      ③ フィールドのコマをクリックして、状況と<br>
+      　 <b>観点(経済・環境・社会)× 時間軸(短期〜長期)</b><br>
+      　 ごとのメリット・デメリットを記入<br>
+      ④ 上のレンズを切り替えると、<br>
+      　 「誰が得して、誰が損するか」が色で見えてくる<br>
+      ⑤ 「一覧表」で全体を俯瞰して対話へ
+    </div>`;
+    return;
+  }
+  const cell = getCell(s.id, state.editAxis, state.editHorizon);
+  const axisLabel = AXES.find(a => a.id === state.editAxis).label;
+  const horizonLabel = HORIZONS.find(h => h.id === state.editHorizon).label;
+
+  panel.innerHTML = `
+  <div class="card panel">
+    <div class="panel-head">
+      <div class="face">${s.emoji}</div>
+      <input id="p-name" style="font-weight:800;font-size:15px">
+      <button class="btn danger" id="p-delete" style="white-space:nowrap">削除</button>
+    </div>
+    <div class="emoji-row">
+      ${EMOJIS.map(em => `<button data-emoji="${em}" class="${s.emoji === em ? "active" : ""}">${em}</button>`).join("")}
+    </div>
+    <label class="flabel" for="p-situation">この人(たち)の置かれている状況</label>
+    <textarea id="p-situation" rows="3" placeholder="立場・事情・大切にしていること など"></textarea>
+
+    <div class="grid-section">
+      <div class="grid-head">
+        <span class="title">視点ごとの影響を記入</span>
+        <span class="count">${filledCount(s.id)}/9 マス記入済み</span>
+      </div>
+      <div class="tab-row">
+        ${AXES.map(a => `<button class="pill small ${state.editAxis === a.id ? "active" : ""}" data-eaxis="${a.id}">${a.icon} ${a.label}</button>`).join("")}
+      </div>
+      <div class="tab-row">
+        ${HORIZONS.map(h => `<button class="pill small ${state.editHorizon === h.id ? "active" : ""}" data-ehorizon="${h.id}">${h.label}</button>`).join("")}
+      </div>
+      <label class="flabel gain" for="p-merit">＋ メリット</label>
+      <textarea id="p-merit" rows="2" placeholder="${axisLabel}×${horizonLabel}で得られるもの"></textarea>
+      <label class="flabel loss" for="p-demerit">− デメリット</label>
+      <textarea id="p-demerit" rows="2" placeholder="失うもの・負担・リスク"></textarea>
+      <label class="flabel">この視点では、この人は…</label>
+      <div class="verdict-row">
+        ${VERDICTS.map(v => {
+          const active = cell.verdict === v.id;
+          return `<button class="verdict-btn ${active ? "active" : ""}" data-verdict="${v.id}"
+            style="border-color:${v.color};color:${v.color};${active ? `background:${v.color};` : ""}">${v.label}</button>`;
+        }).join("")}
+      </div>
+    </div>
+  </div>`;
+
+  /* 値の流し込み(innerHTML経由だとエスケープ問題があるので .value で) */
+  $("#p-name").value = s.name;
+  $("#p-situation").value = s.situation || "";
+  $("#p-merit").value = cell.merit;
+  $("#p-demerit").value = cell.demerit;
+
+  /* イベント */
+  $("#p-name").addEventListener("input", (e) => { s.name = e.target.value; save(); renderField(); });
+  $("#p-situation").addEventListener("input", (e) => { s.situation = e.target.value; save(); });
+  $("#p-merit").addEventListener("input", (e) => { setCell(s.id, state.editAxis, state.editHorizon, { merit: e.target.value }); save(); });
+  $("#p-demerit").addEventListener("input", (e) => { setCell(s.id, state.editAxis, state.editHorizon, { demerit: e.target.value }); save(); });
+  $("#p-delete").addEventListener("click", () => {
+    state.stakeholders = state.stakeholders.filter(x => x.id !== s.id);
+    delete state.data[s.id];
+    state.selectedId = null;
+    save(); render();
+  });
+  panel.querySelectorAll("[data-emoji]").forEach(b =>
+    b.addEventListener("click", () => { s.emoji = b.getAttribute("data-emoji"); save(); renderField(); renderPanel(); }));
+  panel.querySelectorAll("[data-eaxis]").forEach(b =>
+    b.addEventListener("click", () => { state.editAxis = b.getAttribute("data-eaxis"); renderPanel(); }));
+  panel.querySelectorAll("[data-ehorizon]").forEach(b =>
+    b.addEventListener("click", () => { state.editHorizon = b.getAttribute("data-ehorizon"); renderPanel(); }));
+  panel.querySelectorAll("[data-verdict]").forEach(b =>
+    b.addEventListener("click", () => {
+      const v = b.getAttribute("data-verdict");
+      const cur = getCell(s.id, state.editAxis, state.editHorizon).verdict;
+      setCell(s.id, state.editAxis, state.editHorizon, { verdict: cur === v ? "" : v });
+      save(); renderPanel(); renderField();
+    }));
+}
+
+/* ================= コントロール ================= */
+function pillGroup(containerId, items, getActive, onPick, allOption) {
+  const el = document.getElementById(containerId);
+  el.innerHTML = "";
+  const make = (id, label) => {
+    const b = document.createElement("button");
+    b.className = "pill" + (getActive() === id ? " active" : "");
+    b.textContent = label;
+    b.addEventListener("click", () => { onPick(id); renderControls(); render(); });
+    el.appendChild(b);
+  };
+  if (allOption) make("all", "すべて");
+  items.forEach(it => make(it.id, (it.icon ? it.icon + " " : "") + it.label));
+}
+
+function renderControls() {
+  pillGroup("scale-btns", SCALES, () => state.scale, (id) => { state.scale = id; save(); });
+  pillGroup("axis-btns", AXES, () => state.lensAxis, (id) => { state.lensAxis = id; }, true);
+  pillGroup("horizon-btns", HORIZONS, () => state.lensHorizon, (id) => { state.lensHorizon = id; }, true);
+  pillGroup("view-btns", [{ id: "field", label: "フィールド" }, { id: "table", label: "一覧表" }], () => state.view, (id) => { state.view = id; });
+  $("#sample-btn").style.display = state.stakeholders.length === 0 ? "" : "none";
+  $("#reset-btn").style.display = state.stakeholders.length > 0 ? "" : "none";
+}
+
+function renderLegend() {
+  $("#legend").innerHTML =
+    `<span style="color:var(--sub)">いまのレンズで見ると:</span>` +
+    VERDICTS.map(v => `<span><span class="dot" style="background:${v.color}"></span>${v.label.endsWith("する") ? v.label + "人" : v.label + "の人"}</span>`).join("");
+}
+
+/* ================= 全体操作 ================= */
+function render() {
+  if (state.view === "field") renderField(); else renderTable();
+  renderPanel();
+}
+
+function exportMarkdown() {
+  let md = `# ${state.theme || "(テーマ未設定)"}\n\n`;
+  for (const s of state.stakeholders) {
+    md += `## ${s.emoji} ${s.name}\n${s.situation ? `状況:${s.situation}\n` : ""}\n`;
+    for (const a of AXES) {
+      const rows = HORIZONS.map(h => {
+        const c = getCell(s.id, a.id, h.id);
+        if (!c.merit && !c.demerit && !c.verdict) return null;
+        const v = c.verdict ? `【${verdictInfo(c.verdict).label}】` : "";
+        return `- ${h.label}${v} ${c.merit ? `メリット:${c.merit} ` : ""}${c.demerit ? `デメリット:${c.demerit}` : ""}`;
+      }).filter(Boolean);
+      if (rows.length) md += `### ${a.label}\n${rows.join("\n")}\n\n`;
+    }
+  }
+  const done = () => {
+    const btn = $("#copy-btn");
+    btn.textContent = "✓ コピーしました";
+    setTimeout(() => { btn.textContent = "📋 Markdownをコピー"; }, 2000);
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(md).then(done).catch(() => fallbackCopy(md, done));
+  } else fallbackCopy(md, done);
+}
+function fallbackCopy(text, done) {
+  const ta = document.createElement("textarea");
+  ta.value = text; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { console.error(e); }
+  document.body.removeChild(ta);
+}
+
+/* ================= 初期化 ================= */
+function init() {
+  load();
+  const fieldArea = $("#field-area");
+  fieldArea.addEventListener("click", (e) => {
+    const t = e.target.closest(".token");
+    if (!t) return;
+    state.selectedId = t.getAttribute("data-id");
+    state.hoverId = null;
+    renderField(); renderPanel();
+  });
+  fieldArea.addEventListener("pointerover", (e) => {
+    if (e.pointerType && e.pointerType !== "mouse") return;
+    const t = e.target.closest(".token");
+    const id = t ? t.getAttribute("data-id") : null;
+    if (state.hoverId !== id) { state.hoverId = id; renderField(); }
+  });
+  fieldArea.addEventListener("pointerleave", () => {
+    if (state.hoverId !== null) { state.hoverId = null; renderField(); }
+  });
+  $("#theme-input").value = state.theme;
+  $("#theme-input").addEventListener("input", (e) => { state.theme = e.target.value; save(); });
+
+  $("#add-btn").addEventListener("click", () => {
+    const s = { id: uid(), name: `関係者${state.stakeholders.length + 1}`, emoji: EMOJIS[state.stakeholders.length % EMOJIS.length], situation: "" };
+    state.stakeholders.push(s);
+    state.selectedId = s.id;
+    save(); renderControls(); render();
+  });
+
+  $("#sample-btn").addEventListener("click", () => {
+    state.theme = SAMPLE.theme; state.scale = SAMPLE.scale;
+    state.stakeholders = JSON.parse(JSON.stringify(SAMPLE.stakeholders));
+    state.data = JSON.parse(JSON.stringify(SAMPLE.data));
+    state.selectedId = null;
+    $("#theme-input").value = state.theme;
+    save(); renderControls(); render();
+  });
+
+  $("#reset-btn").addEventListener("click", () => {
+    const btn = $("#reset-btn");
+    if (!confirmReset) {
+      confirmReset = true;
+      btn.classList.add("armed");
+      btn.textContent = "もう一度押すと消去します";
+      confirmTimer = setTimeout(() => {
+        confirmReset = false; btn.classList.remove("armed"); btn.textContent = "すべて消去";
+      }, 3000);
+      return;
+    }
+    clearTimeout(confirmTimer);
+    confirmReset = false;
+    btn.classList.remove("armed"); btn.textContent = "すべて消去";
+    state.theme = ""; state.stakeholders = []; state.data = {}; state.selectedId = null;
+    $("#theme-input").value = "";
+    save(); renderControls(); render();
+  });
+
+  $("#copy-btn").addEventListener("click", exportMarkdown);
+
+  renderControls();
+  renderLegend();
+  render();
+}
+init();
+</script>
+
+<button class="ver-fab" id="ver-btn" aria-expanded="false" aria-controls="ver-log">ver 1.0</button>
+<div class="ver-log" id="ver-log" role="dialog" aria-label="更新履歴">
+  <h2>このツールの更新履歴</h2>
+  <ul>
+    <li><span class="v">ver 1.0</span><span class="d">2026-07-24</span><br>公開。関係者 × 観点（経済・環境・社会）× 時間軸（短期〜長期）で「誰が得して、誰が損するか」を見える化するジオラマ対話ツール</li>
+  </ul>
+</div>
+<script>
+(function(){
+  const btn = document.getElementById("ver-btn");
+  const log = document.getElementById("ver-log");
+  btn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const open = log.classList.toggle("open");
+    btn.setAttribute("aria-expanded", open ? "true" : "false");
+  });
+  document.addEventListener("click", (e) => {
+    if (log.classList.contains("open") && !log.contains(e.target)) {
+      log.classList.remove("open");
+      btn.setAttribute("aria-expanded", "false");
+    }
+  });
+})();
+</script>
+</body>
+</html>
