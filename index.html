@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ステークホルダー・ジオラマ｜みんなの視点でテーマを眺める対話ツール</title>
-<meta name="description" content="ひとつのテーマを、関係者みんなの視点から眺める対話ツール。経済・環境・社会 × 短期・中期・長期のレンズで、誰が得して誰が損するかを見える化します。">
+<title>ステークホルダー・ジオラマ ― ４次元トンボのメガネ｜みんなの視点でテーマを眺める対話ツール</title>
+<meta name="description" content="ひとつのテーマを、関係者みんなの視点から眺める対話ツール「４次元トンボのメガネ」。経済・環境・社会 × 短期・中期・長期のレンズで、誰が得して誰が損するかを見える化します。">
 <link rel="canonical" href="https://kizukikumitate-stack.github.io/stakeholder-diorama/">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
-<meta property="og:title" content="ステークホルダー・ジオラマ｜みんなの視点でテーマを眺める対話ツール">
+<meta property="og:title" content="ステークホルダー・ジオラマ ― ４次元トンボのメガネ">
 <meta property="og:description" content="ひとつのテーマを、関係者みんなの視点から眺める対話ツール。誰が得して、誰が損するかを見える化します。">
 <meta property="og:url" content="https://kizukikumitate-stack.github.io/stakeholder-diorama/">
 <meta name="twitter:card" content="summary">
@@ -117,6 +117,81 @@
   .cell-line b.m { color: var(--loss); }
   .cell-empty { color: #B7C2BD; font-size: 12px; }
 
+  /* ===== モード選択画面 ===== */
+  .mode-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
+  /* クラスの display:flex は UA の [hidden]{display:none} に勝ってしまうので明示的に打ち消す */
+  .mode-screen[hidden] { display: none; }
+  .mode-screen h1 { font-size: 24px; font-weight: 900; margin: 0 0 4px; }
+  .mode-screen .lead { color: var(--sub); font-size: 13.5px; margin: 0 0 18px; }
+  /* 副題「４次元トンボのメガネ」。トンボの複眼のように、観点×時間軸×関係者で同時に眺める道具、の意 */
+  .subtitle {
+    font-size: 15px; font-weight: 800; color: var(--indigo);
+    word-break: keep-all; overflow-wrap: break-word;
+  }
+  .mode-screen .subtitle { display: block; margin: 0 0 6px; }
+  header .subtitle { font-size: 14px; }
+  .mode-inner { max-width: 820px; width: 100%; }
+  .mode-cards { display: flex; gap: 12px; flex-wrap: wrap; }
+  .mode-card {
+    background: #FFF; border: 2px solid var(--border); border-radius: 16px; padding: 18px 16px;
+    flex: 1 1 230px; min-width: min(230px, 100%); display: flex; flex-direction: column;
+  }
+  .mode-card.host { border-color: var(--indigo); }
+  .mode-card.viewer { border-color: var(--gain); }
+  .mode-card .em { font-size: 28px; }
+  .mode-card .ttl { font-size: 16px; font-weight: 900; margin: 6px 0 4px; }
+  .mode-card .desc { font-size: 12.5px; color: var(--sub); line-height: 1.7; flex: 1; }
+  .mode-card input { margin-top: 10px; }
+  .mode-card .btn { margin-top: 10px; text-align: center; }
+  .mode-card .err { color: var(--loss); font-size: 12px; font-weight: 700; margin-top: 6px; }
+  .mode-note { color: var(--sub); font-size: 11.5px; margin-top: 14px; line-height: 1.8; }
+
+  /* ===== ライブ状態のバッジ ===== */
+  .head-row { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+  .head-right { margin-left: auto; display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .chip { font-size: 12px; font-weight: 800; border-radius: 99px; padding: 4px 12px; }
+  .chip.host { color: #B03A32; background: #FBEAE8; }
+  .chip.viewer { color: var(--gain); background: #E9F5EF; }
+  .chip.solo { color: var(--sub); background: #EDF2EF; }
+  .btn-ghost {
+    border: 1.5px solid var(--border); background: #FFF; color: var(--sub); border-radius: 99px;
+    padding: 4px 12px; font-size: 11.5px; font-weight: 700; cursor: pointer; font-family: inherit;
+  }
+
+  /* ===== AIで下ごしらえ ===== */
+  .prep { background: #FFF; border: 1.5px solid var(--border); border-radius: 16px; padding: 16px; margin-bottom: 14px; }
+  .prep-head { font-size: 14px; font-weight: 900; margin-bottom: 8px; }
+  .prep-head span { font-size: 12px; font-weight: 500; color: var(--sub); margin-left: 8px; }
+  .prep-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .prep-row input { flex: 1 1 260px; width: auto; }
+  .prep-label { font-size: 11.5px; font-weight: 800; color: var(--sub); margin-bottom: 6px; }
+  .vc-row { display: flex; gap: 4px; flex-wrap: wrap; align-items: center; }
+  .vc-pill {
+    background: #EAF1F7; border: 1.5px solid var(--indigo); color: var(--indigo-dark);
+    border-radius: 8px; padding: 5px 11px; font-size: 13px; font-weight: 800;
+  }
+  .vc-arrow { color: var(--indigo); font-weight: 900; }
+  .vc-support {
+    background: #F5F2E8; border: 1.5px solid var(--yamabuki); color: #8A6A1E;
+    border-radius: 99px; padding: 3px 10px; font-size: 12px; font-weight: 700;
+  }
+  .cand-head { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 6px; }
+  .btn.gain { background: var(--gain); border-color: var(--gain); color: #FFF; }
+  .btn.round { border-radius: 99px; }
+  .btn.placed { opacity: 0.45; cursor: default; }
+  .prep-err { color: var(--loss); font-size: 12.5px; font-weight: 700; margin-top: 8px; }
+
+  /* ===== 参加者モードの読み取り専用パネル ===== */
+  .ro-head { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; }
+  .ro-head .face { font-size: 28px; }
+  .ro-head .name { font-size: 17px; font-weight: 900; }
+  .ro-sit { font-size: 13px; color: var(--sub); line-height: 1.8; margin-bottom: 12px; }
+  .ro-body { border-top: 1.5px dashed var(--border); padding-top: 10px; }
+  .ro-axis { margin-bottom: 10px; }
+  .ro-axis .t { font-size: 12.5px; font-weight: 900; margin-bottom: 4px; }
+  .ro-line { font-size: 12.5px; margin-bottom: 4px; padding-left: 6px; }
+  .ro-line .h { font-weight: 800; color: var(--sub); }
+
   /* ===== 右下の更新履歴（バージョンログ） ===== */
   .ver-fab {
     position: fixed; right: 12px; bottom: 12px; z-index: 90;
@@ -140,12 +215,68 @@
 </style>
 </head>
 <body>
-<div class="wrap">
-  <header>
+<div class="mode-screen" id="mode-screen">
+  <div class="mode-inner">
     <h1>ステークホルダー・ジオラマ</h1>
-    <span class="tag">ひとつのテーマを、みんなの視点から眺める道具</span>
+    <span class="subtitle">４次元トンボのメガネ</span>
+    <p class="lead">どのように参加しますか?</p>
+    <div class="mode-cards">
+      <div class="mode-card">
+        <div class="em">🧑‍💻</div>
+        <div class="ttl">ひとりで使う</div>
+        <div class="desc">自分だけの作業スペース。データはこのブラウザにだけ保存されます。</div>
+        <button class="btn primary" id="start-solo">はじめる</button>
+      </div>
+      <div class="mode-card host">
+        <div class="em">📡</div>
+        <div class="ttl">ファシリテーターとして配信</div>
+        <div class="desc">あなたの編集が、合言葉を知っている参加者の画面にライブで映ります。</div>
+        <input id="host-code" placeholder="部屋の合言葉を決める(例:oki-2026)" autocomplete="off">
+        <button class="btn primary" id="start-host">配信をはじめる</button>
+        <div class="err" id="host-err"></div>
+      </div>
+      <div class="mode-card viewer">
+        <div class="em">👀</div>
+        <div class="ttl">参加者として見る</div>
+        <div class="desc">ファシリテーターの画面をライブで閲覧。レンズの切り替えは自由です。</div>
+        <input id="viewer-code" placeholder="部屋の合言葉(例:oki-2026)" autocomplete="off">
+        <button class="btn gain" id="start-viewer">参加する</button>
+        <div class="err" id="viewer-err"></div>
+      </div>
+    </div>
+    <p class="mode-note">
+      ※ 配信モードの内容は、同じ合言葉を知っている人全員が見られます。実名や社外秘の情報は入力しないでください。<br>
+      ※ 配信した盤面は48時間後に自動で消えます。
+    </p>
+  </div>
+</div>
+
+<div class="wrap" id="app-wrap" hidden>
+  <header>
+    <div class="head-row">
+      <h1>ステークホルダー・ジオラマ</h1>
+      <span class="subtitle">４次元トンボのメガネ</span>
+      <span class="tag">ひとつのテーマを、みんなの視点から眺める道具</span>
+      <span class="head-right">
+        <span class="chip" id="live-chip" hidden></span>
+        <button class="btn-ghost" id="change-mode">モードを変える</button>
+      </span>
+    </div>
     <input id="theme-input" placeholder="話し合うテーマを入力(例:社員食堂を廃止するべきか)">
+    <div id="theme-ro" class="card" style="margin-top:10px;font-size:15px;font-weight:700;padding:10px 14px;background:#F7FAF8" hidden></div>
   </header>
+
+  <section class="prep" id="prep" hidden>
+    <div id="prep-editor">
+      <div class="prep-head">🤖 AIで下ごしらえ<span>ビジネスを入力すると、バリューチェーンと関係者の候補を用意します</span></div>
+      <div class="prep-row">
+        <input id="business-input" placeholder="あなたのビジネスは何ですか?(例:地方都市の介護施設運営)">
+        <button class="btn primary" id="prep-btn" style="padding:8px 18px">バリューチェーンを描く</button>
+      </div>
+      <div class="prep-err" id="prep-err" hidden></div>
+    </div>
+    <div id="prep-result"></div>
+  </section>
 
   <div class="controls">
     <div class="ctrl-group"><span class="ctrl-label">スケール</span><span id="scale-btns"></span></div>
@@ -195,6 +326,13 @@ const SCALES = [
 ];
 const EMOJIS = ["🧑","👩‍💼","👨‍🌾","🧑‍🏫","🧒","👵","🏢","🏛️","🏫","🏭","🌊","🐦","🌳","🚌","💼","🌏"];
 const STORAGE_KEY = "stakeholder-diorama:v1";
+const MODE_KEY = "stakeholder-diorama:mode";
+
+/* ライブ配信と AI 下ごしらえの中継先（きづきくみたての Vercel）。
+   アーティファクトの window.storage(共有KV)+ポーリングを /api/diorama-room に、
+   api.anthropic.com 直呼びを /api/diorama-ai に置き換える(APIキーはサーバー側に隠す)。 */
+const API_BASE = "https://democracy-fitness-survey.vercel.app";
+const PULL_INTERVAL = 3500;
 
 const SAMPLE = {
   theme: "学校のプールを廃止して、市民プールに集約するべきか",
@@ -222,8 +360,29 @@ const state = {
   theme: "", scale: "room", stakeholders: [], data: {},
   view: "field", lensAxis: "all", lensHorizon: "all",
   selectedId: null, hoverId: null, editAxis: "keizai", editHorizon: "tanki",
+  /* ライブ配信 */
+  mode: null,          // "solo" | "host" | "viewer"
+  code: "",            // 部屋の合言葉(host/viewer)
+  lastSync: null,      // 最終送信/受信時刻
+  /* AIで下ごしらえ */
+  business: "", valueChain: null, themeIdeas: [], aiCands: [], aiLoading: false,
 };
 let saveTimer = null, confirmReset = false, confirmTimer = null;
+let pullTimer = null, lastPulled = "";
+
+const isEditor = () => state.mode !== "viewer";
+const normCode = (s) => String(s || "").trim().toLowerCase().replace(/\s+/g, "-").slice(0, 40);
+const validCode = (s) => /^[a-z0-9ぁ-ヿ一-鿿ー-]{1,40}$/.test(s);
+const fmtTime = (d) => d ? d.toLocaleTimeString("ja-JP", { hour: "2-digit", minute: "2-digit", second: "2-digit" }) : "—";
+
+async function roomApi(action, payload) {
+  const r = await fetch(API_BASE + "/api/diorama-room", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  if (!r.ok) throw new Error("room " + r.status);
+  return r.json();
+}
 
 /* ================= ユーティリティ ================= */
 const uid = () => "s" + Math.random().toString(36).slice(2, 9);
@@ -266,27 +425,78 @@ function filledCount(sid) {
   return n;
 }
 
-/* ================= 保存 ================= */
-function save() {
-  clearTimeout(saveTimer);
-  saveTimer = setTimeout(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        theme: state.theme, scale: state.scale, stakeholders: state.stakeholders, data: state.data,
-      }));
-    } catch (e) { console.error("保存に失敗しました", e); }
-  }, 500);
+/* ================= 保存・ライブ配信 ================= */
+function payload() {
+  return {
+    theme: state.theme, scale: state.scale, stakeholders: state.stakeholders, data: state.data,
+    business: state.business, valueChain: state.valueChain, themeIdeas: state.themeIdeas,
+  };
 }
+
+/* 自動保存(＋ホスト時はライブ配信)。参加者は受信専用なので何も書かない。 */
+function save() {
+  if (state.mode === "viewer") return;
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(async () => {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(payload()));
+    } catch (e) { console.error("保存に失敗しました", e); }
+    if (state.mode === "host" && state.code) {
+      try {
+        await roomApi("saveRoom", { code: state.code, data: payload() });
+        state.lastSync = new Date();
+      } catch (e) { console.error("配信に失敗しました", e); }
+      renderLiveChip();
+    }
+  }, 700);
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return;
     const st = JSON.parse(raw);
-    state.theme = st.theme || "";
-    state.scale = st.scale || "room";
-    state.stakeholders = st.stakeholders || [];
-    state.data = st.data || {};
+    applySnapshot(st);
   } catch (e) { console.error(e); }
+}
+
+function applySnapshot(st) {
+  state.theme = st.theme || "";
+  state.scale = st.scale || "room";
+  state.stakeholders = st.stakeholders || [];
+  state.data = st.data || {};
+  state.business = st.business || "";
+  state.valueChain = st.valueChain || null;
+  state.themeIdeas = st.themeIdeas || [];
+}
+
+/* 参加者:ライブ受信(3.5秒ごと)。中身が変わったときだけ描き直す。 */
+function startPolling() {
+  stopPolling();
+  pull();
+  pullTimer = setInterval(pull, PULL_INTERVAL);
+}
+function stopPolling() {
+  if (pullTimer) { clearInterval(pullTimer); pullTimer = null; }
+}
+async function pull() {
+  if (state.mode !== "viewer" || !state.code) return;
+  let res;
+  try { res = await roomApi("getRoom", { code: state.code }); }
+  catch (e) { return; }              /* 通信が一瞬切れても次の周期で拾う */
+  if (!res || !res.room) return;
+  state.lastSync = new Date();
+  const raw = JSON.stringify(res.room);
+  if (raw === lastPulled) { renderLiveChip(); return; }
+  lastPulled = raw;
+  applySnapshot(res.room);
+  /* 選択中の関係者が消えていたら選択を外す */
+  if (state.selectedId && !state.stakeholders.some(s => s.id === state.selectedId)) state.selectedId = null;
+  syncThemeUI();
+  renderLiveChip();
+  renderControls();
+  renderPrep();
+  render();
 }
 </script>
 <script>
@@ -457,14 +667,52 @@ function renderTable() {
 </script>
 <script>
 /* ================= 編集パネル ================= */
+/* 参加者モード:読み取り専用の詳細表示 */
+function renderReadonlyPanel(s) {
+  let body = "";
+  for (const a of AXES) {
+    const rows = HORIZONS.map(h => ({ h, c: getCell(s.id, a.id, h.id) }))
+      .filter(({ c }) => c.merit || c.demerit || c.verdict);
+    if (!rows.length) continue;
+    body += `<div class="ro-axis"><div class="t">${a.icon} ${a.label}</div>` + rows.map(({ h, c }) => {
+      const vi = c.verdict ? verdictInfo(c.verdict) : null;
+      return `<div class="ro-line"><span class="h">${h.label}</span>`
+        + (vi ? `<span class="vbadge" style="background:${vi.color};margin-left:6px">${vi.label}</span>` : "")
+        + (c.merit ? `<div><b class="p" style="color:var(--gain)">＋</b> ${esc(c.merit)}</div>` : "")
+        + (c.demerit ? `<div><b class="m" style="color:var(--loss)">−</b> ${esc(c.demerit)}</div>` : "")
+        + `</div>`;
+    }).join("") + `</div>`;
+  }
+  if (!body) body = `<div style="font-size:12.5px;color:var(--sub)">まだ記入がありません。ファシリテーターの入力を待ちましょう。</div>`;
+  $("#panel").innerHTML = `
+  <div class="card">
+    <div class="ro-head"><div class="face">${s.emoji}</div><div class="name">${esc(s.name)}</div></div>
+    <div class="ro-sit">${esc(s.situation || "状況はまだ入力されていません")}</div>
+    <div class="ro-body">${body}</div>
+  </div>`;
+}
+
 function renderPanel() {
   const panel = $("#panel");
   const s = state.stakeholders.find(x => x.id === state.selectedId);
+  if (s && !isEditor()) { renderReadonlyPanel(s); return; }
+  if (!s && !isEditor()) {
+    panel.innerHTML = `
+    <div class="card dashed">
+      <b style="color:var(--ink)">参加者モード</b><br>
+      ファシリテーターの画面がライブで映ります。<br><br>
+      ・フィールドのコマをクリックすると詳細が読めます<br>
+      ・<b>観点と時間軸のレンズは自由に切り替えOK</b>。<br>
+      　自分の気になる視点から眺めてみましょう<br>
+      ・「一覧表」への切り替えも自由です
+    </div>`;
+    return;
+  }
   if (!s) {
     panel.innerHTML = `
     <div class="card dashed">
       <b style="color:var(--ink)">使い方</b><br>
-      ① テーマを決める<br>
+      ① テーマを決める(AIで下ごしらえも使えます)<br>
       ② 「＋ 関係者を追加」で登場人物を招く<br>
       ③ フィールドのコマをクリックして、状況と<br>
       　 <b>観点(経済・環境・社会)× 時間軸(短期〜長期)</b><br>
@@ -551,14 +799,21 @@ function renderPanel() {
 }
 
 /* ================= コントロール ================= */
-function pillGroup(containerId, items, getActive, onPick, allOption) {
+function pillGroup(containerId, items, getActive, onPick, allOption, disabled) {
   const el = document.getElementById(containerId);
   el.innerHTML = "";
   const make = (id, label) => {
     const b = document.createElement("button");
     b.className = "pill" + (getActive() === id ? " active" : "");
     b.textContent = label;
-    b.addEventListener("click", () => { onPick(id); renderControls(); render(); });
+    if (disabled) {
+      b.disabled = true;
+      b.style.opacity = "0.5";
+      b.style.cursor = "default";
+      b.title = "スケールはファシリテーターが操作します";
+    } else {
+      b.addEventListener("click", () => { onPick(id); renderControls(); render(); });
+    }
     el.appendChild(b);
   };
   if (allOption) make("all", "すべて");
@@ -566,18 +821,154 @@ function pillGroup(containerId, items, getActive, onPick, allOption) {
 }
 
 function renderControls() {
-  pillGroup("scale-btns", SCALES, () => state.scale, (id) => { state.scale = id; save(); });
+  /* レンズ(観点・時間軸)と表示切替は参加者も自由。スケールは配信内容なので進行役だけ */
+  pillGroup("scale-btns", SCALES, () => state.scale, (id) => { state.scale = id; save(); }, false, !isEditor());
   pillGroup("axis-btns", AXES, () => state.lensAxis, (id) => { state.lensAxis = id; }, true);
   pillGroup("horizon-btns", HORIZONS, () => state.lensHorizon, (id) => { state.lensHorizon = id; }, true);
   pillGroup("view-btns", [{ id: "field", label: "フィールド" }, { id: "table", label: "一覧表" }], () => state.view, (id) => { state.view = id; });
-  $("#sample-btn").style.display = state.stakeholders.length === 0 ? "" : "none";
-  $("#reset-btn").style.display = state.stakeholders.length > 0 ? "" : "none";
+  $("#add-btn").style.display = isEditor() ? "" : "none";
+  $("#sample-btn").style.display = isEditor() && state.stakeholders.length === 0 ? "" : "none";
+  $("#reset-btn").style.display = isEditor() && state.stakeholders.length > 0 ? "" : "none";
+}
+
+/* ================= ライブ状態のバッジ ================= */
+function renderLiveChip() {
+  const chip = $("#live-chip");
+  if (state.mode === "host") {
+    chip.hidden = false;
+    chip.className = "chip host";
+    chip.textContent = `🔴 ライブ配信中「${state.code}」(最終送信 ${fmtTime(state.lastSync)})`;
+  } else if (state.mode === "viewer") {
+    chip.hidden = false;
+    chip.className = "chip viewer";
+    chip.textContent = `👀 ライブ閲覧中「${state.code}」(最終受信 ${fmtTime(state.lastSync)})`;
+  } else {
+    chip.hidden = false;
+    chip.className = "chip solo";
+    chip.textContent = "🧑‍💻 ひとりで作業中";
+  }
+}
+
+/* ================= テーマ欄(参加者は読み取り専用) ================= */
+function syncThemeUI() {
+  const input = $("#theme-input"), ro = $("#theme-ro");
+  input.hidden = !isEditor();
+  ro.hidden = isEditor();
+  if (isEditor()) input.value = state.theme;
+  else {
+    ro.textContent = state.theme || "ファシリテーターがテーマを設定するのを待っています…";
+    ro.style.color = state.theme ? "var(--ink)" : "var(--sub)";
+  }
 }
 
 function renderLegend() {
   $("#legend").innerHTML =
     `<span style="color:var(--sub)">いまのレンズで見ると:</span>` +
     VERDICTS.map(v => `<span><span class="dot" style="background:${v.color}"></span>${v.label.endsWith("する") ? v.label + "人" : v.label + "の人"}</span>`).join("");
+}
+
+/* ================= AIで下ごしらえ ================= */
+async function generateFromBusiness() {
+  const biz = $("#business-input").value.trim();
+  if (!biz || state.aiLoading) return;
+  state.aiLoading = true;
+  state.business = biz;
+  state.aiCands = [];
+  const btn = $("#prep-btn"), err = $("#prep-err");
+  btn.textContent = "分析中…"; btn.disabled = true; btn.style.opacity = "0.55";
+  err.hidden = true;
+  try {
+    const r = await fetch(API_BASE + "/api/diorama-ai", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ business: biz }),
+    });
+    if (!r.ok) throw new Error("ai " + r.status);
+    const d = await r.json();
+    state.valueChain = { primary: d.primary || [], support: d.support || [] };
+    state.themeIdeas = d.themes || [];
+    state.aiCands = d.stakeholders || [];
+    save();
+  } catch (e) {
+    console.error(e);
+    err.textContent = "生成に失敗しました。少し待ってからもう一度お試しください。";
+    err.hidden = false;
+  }
+  state.aiLoading = false;
+  btn.textContent = "バリューチェーンを描く"; btn.disabled = false; btn.style.opacity = "1";
+  renderPrep();
+}
+
+function placeOne(c) {
+  if (state.stakeholders.some(s => s.name === c.name)) return;
+  state.stakeholders.push({ id: uid(), name: c.name, emoji: c.emoji, situation: c.situation || "" });
+  save(); renderControls(); render(); renderPrep();
+}
+function placeAll() {
+  const news = state.aiCands
+    .filter(c => !state.stakeholders.some(s => s.name === c.name))
+    .map(c => ({ id: uid(), name: c.name, emoji: c.emoji, situation: c.situation || "" }));
+  if (!news.length) return;
+  state.stakeholders.push(...news);
+  save(); renderControls(); render(); renderPrep();
+}
+
+function renderPrep() {
+  const sec = $("#prep"), vc = state.valueChain;
+  const hasVc = !!(vc && vc.primary && vc.primary.length);
+  /* 参加者には入力欄を出さず、配信されたバリューチェーンだけ見せる */
+  sec.hidden = !(isEditor() || hasVc);
+  $("#prep-editor").hidden = !isEditor();
+  if (sec.hidden) return;
+
+  let html = "";
+  if (hasVc) {
+    html += `<div style="margin-top:${isEditor() ? "14px" : "0"}">
+      <div class="prep-label">主活動(価値が生まれる流れ)</div>
+      <div class="vc-row">` +
+      vc.primary.map((p, i) => `<span class="vc-pill">${esc(p)}</span>`
+        + (i < vc.primary.length - 1 ? `<span class="vc-arrow">→</span>` : "")).join("") +
+      `</div>`;
+    if (vc.support && vc.support.length) {
+      html += `<div class="vc-row" style="margin-top:8px">
+        <span class="prep-label" style="margin:0">支援活動</span>` +
+        vc.support.map(p => `<span class="vc-support">${esc(p)}</span>`).join("") + `</div>`;
+    }
+    html += `</div>`;
+  }
+
+  if (isEditor() && state.aiCands.length) {
+    html += `<div style="margin-top:14px">
+      <div class="cand-head">
+        <span class="prep-label" style="margin:0">関係者の候補(＋で個別に、まとめてでも配置できます)</span>
+        <button class="btn gain" id="place-all">まとめてフィールドに配置</button>
+      </div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">` +
+      state.aiCands.map((c, i) => {
+        const placed = state.stakeholders.some(s => s.name === c.name);
+        return `<button class="btn round${placed ? " placed" : ""}" data-cand="${i}"${placed ? " disabled" : ""} title="${esc(c.situation)}">${placed ? "✓" : "＋"} ${c.emoji} ${esc(c.name)}</button>`;
+      }).join("") + `</div></div>`;
+  }
+
+  if (isEditor() && state.themeIdeas.length) {
+    html += `<div style="margin-top:12px">
+      <div class="prep-label">対話テーマの種(クリックでテーマ欄にセット)</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap">` +
+      state.themeIdeas.map((t, i) =>
+        `<button class="btn round" data-theme="${i}"${state.theme === t ? ' style="border-color:var(--indigo);background:#EAF1F7"' : ""}>💬 ${esc(t)}</button>`).join("") +
+      `</div></div>`;
+  }
+
+  const box = $("#prep-result");
+  box.innerHTML = html;
+  const all = box.querySelector("#place-all");
+  if (all) all.addEventListener("click", placeAll);
+  box.querySelectorAll("[data-cand]").forEach(b =>
+    b.addEventListener("click", () => placeOne(state.aiCands[+b.getAttribute("data-cand")])));
+  box.querySelectorAll("[data-theme]").forEach(b =>
+    b.addEventListener("click", () => {
+      state.theme = state.themeIdeas[+b.getAttribute("data-theme")];
+      syncThemeUI(); save(); renderPrep();
+    }));
 }
 
 /* ================= 全体操作 ================= */
@@ -616,9 +1007,85 @@ function fallbackCopy(text, done) {
   document.body.removeChild(ta);
 }
 
+/* ================= モード選択 ================= */
+function showModeScreen() {
+  stopPolling();
+  clearTimeout(saveTimer);
+  state.mode = null;
+  lastPulled = "";
+  try { localStorage.removeItem(MODE_KEY); } catch (e) { /* 無視 */ }
+  $("#mode-screen").hidden = false;
+  $("#app-wrap").hidden = true;
+}
+
+/* mode: "solo" | "host" | "viewer" / code: 部屋の合言葉(host/viewer) */
+function enterMode(mode, code) {
+  state.mode = mode;
+  state.code = code || "";
+  state.lastSync = null;
+  lastPulled = "";
+  state.selectedId = null;
+  try {
+    localStorage.setItem(MODE_KEY, JSON.stringify({ mode, code: state.code }));
+  } catch (e) { /* 無視 */ }
+
+  if (mode === "viewer") {
+    /* 参加者は自分のローカル保存を読まない(配信内容で上書きされるため) */
+    state.theme = ""; state.stakeholders = []; state.data = {};
+    state.business = ""; state.valueChain = null; state.themeIdeas = []; state.aiCands = [];
+  } else {
+    load();
+  }
+
+  $("#mode-screen").hidden = true;
+  $("#app-wrap").hidden = false;
+  $("#business-input").value = state.business;
+
+  syncThemeUI();
+  renderLiveChip();
+  renderControls();
+  renderLegend();
+  renderPrep();
+  render();
+
+  if (mode === "viewer") startPolling();
+  else stopPolling();
+  if (mode === "host") save();   /* 部屋を開いた時点で今の盤面を1回配信 */
+}
+
+function wireModeScreen() {
+  $("#start-solo").addEventListener("click", () => enterMode("solo"));
+
+  const start = (kind, inputId, errId) => async () => {
+    const err = $("#" + errId);
+    const code = normCode($("#" + inputId).value);
+    if (!code || !validCode(code)) {
+      err.textContent = "合言葉は英数字・ひらがな・カタカナ・漢字・ハイフンで40字までにしてください。";
+      return;
+    }
+    err.textContent = "";
+    if (kind === "viewer") {
+      let res;
+      try { res = await roomApi("getRoom", { code }); }
+      catch (e) { err.textContent = "部屋に入れませんでした。通信環境を確認してもう一度お試しください。"; return; }
+      if (!res || !res.room) {
+        err.textContent = "その合言葉の部屋が見つかりません。ファシリテーターが先に配信を始めてください。";
+        return;
+      }
+      enterMode("viewer", code);
+    } else {
+      enterMode("host", code);
+    }
+  };
+  $("#start-host").addEventListener("click", start("host", "host-code", "host-err"));
+  $("#start-viewer").addEventListener("click", start("viewer", "viewer-code", "viewer-err"));
+  $("#host-code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#start-host").click(); });
+  $("#viewer-code").addEventListener("keydown", (e) => { if (e.key === "Enter") $("#start-viewer").click(); });
+  $("#change-mode").addEventListener("click", showModeScreen);
+}
+
 /* ================= 初期化 ================= */
 function init() {
-  load();
   const fieldArea = $("#field-area");
   fieldArea.addEventListener("click", (e) => {
     const t = e.target.closest(".token");
@@ -636,8 +1103,10 @@ function init() {
   fieldArea.addEventListener("pointerleave", () => {
     if (state.hoverId !== null) { state.hoverId = null; renderField(); }
   });
-  $("#theme-input").value = state.theme;
   $("#theme-input").addEventListener("input", (e) => { state.theme = e.target.value; save(); });
+
+  $("#prep-btn").addEventListener("click", generateFromBusiness);
+  $("#business-input").addEventListener("keydown", (e) => { if (e.key === "Enter") generateFromBusiness(); });
 
   $("#add-btn").addEventListener("click", () => {
     const s = { id: uid(), name: `関係者${state.stakeholders.length + 1}`, emoji: EMOJIS[state.stakeholders.length % EMOJIS.length], situation: "" };
@@ -651,7 +1120,7 @@ function init() {
     state.stakeholders = JSON.parse(JSON.stringify(SAMPLE.stakeholders));
     state.data = JSON.parse(JSON.stringify(SAMPLE.data));
     state.selectedId = null;
-    $("#theme-input").value = state.theme;
+    syncThemeUI();
     save(); renderControls(); render();
   });
 
@@ -670,23 +1139,33 @@ function init() {
     confirmReset = false;
     btn.classList.remove("armed"); btn.textContent = "すべて消去";
     state.theme = ""; state.stakeholders = []; state.data = {}; state.selectedId = null;
-    $("#theme-input").value = "";
-    save(); renderControls(); render();
+    state.business = ""; state.valueChain = null; state.themeIdeas = []; state.aiCands = [];
+    $("#business-input").value = "";
+    syncThemeUI();
+    save(); renderControls(); renderPrep(); render();
   });
 
   $("#copy-btn").addEventListener("click", exportMarkdown);
 
-  renderControls();
-  renderLegend();
-  render();
+  wireModeScreen();
+
+  /* 前回のモードを覚えておき、リロードで選び直させない */
+  let last = null;
+  try { last = JSON.parse(localStorage.getItem(MODE_KEY) || "null"); } catch (e) { /* 無視 */ }
+  if (last && (last.mode === "solo" || last.mode === "host" || last.mode === "viewer")) {
+    enterMode(last.mode, last.code);
+  } else {
+    showModeScreen();
+  }
 }
 init();
 </script>
 
-<button class="ver-fab" id="ver-btn" aria-expanded="false" aria-controls="ver-log">ver 1.0</button>
+<button class="ver-fab" id="ver-btn" aria-expanded="false" aria-controls="ver-log">ver 1.1</button>
 <div class="ver-log" id="ver-log" role="dialog" aria-label="更新履歴">
   <h2>このツールの更新履歴</h2>
   <ul>
+    <li><span class="v">ver 1.1</span><span class="d">2026-07-25</span><br>ライブ配信モードを追加（ファシリテーターの盤面を、合言葉を知っている参加者の画面にライブで映す。参加者は観点・時間軸のレンズを自由に切り替えられる）。「AIで下ごしらえ」でビジネスからバリューチェーン・関係者候補・対話テーマの種を生成できるように</li>
     <li><span class="v">ver 1.0</span><span class="d">2026-07-24</span><br>公開。関係者 × 観点（経済・環境・社会）× 時間軸（短期〜長期）で「誰が得して、誰が損するか」を見える化するジオラマ対話ツール</li>
   </ul>
 </div>
